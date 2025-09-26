@@ -3,16 +3,30 @@ import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
-    const app = await NestFactory.createMicroservice<MicroserviceOptions>(
-      AppModule,
-      {
-        transport: Transport.TCP,
-        options: {
-          port: 4002,
-        },
+
+  //tcp channel
+  const tcpMicroservice =
+    await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
+      transport: Transport.TCP,
+      options: {
+        port: 4002,
       },
-    );
-    console.log('Products microservice is running on port 4002');
-    await app.listen();
+    });
+  
+
+  //message broker
+  const redisMicroservice =
+    await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
+      transport:Transport.REDIS,
+      options:{
+        host:"localhost",
+        port:6379
+      }
+    });
+
+    // await app.listen();
+    await Promise.all([tcpMicroservice.listen(),redisMicroservice.listen()])
+    console.log('Products microservice is running on port 4002(TCP) and on port 6379(REDIS)');
 }
+
 bootstrap();
