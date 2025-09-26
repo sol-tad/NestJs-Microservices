@@ -5,6 +5,7 @@ import { MessagePattern } from '@nestjs/microservices';
 export class OrdersController {
   @MessagePattern('create-order')
   createOrder(order: any) {
+    console.log({message:"Order recived on order microservice",order})
     return { message: 'Order created!', order };
   }
 }
